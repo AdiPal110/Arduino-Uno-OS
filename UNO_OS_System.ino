@@ -1,6 +1,6 @@
 /*
  =====================================================================
-  UNO OS 2.0  -  smartwatch-style OS for Arduino Uno R3
+  UNO OS 3.0  -  smartwatch-style OS for Arduino Uno R3
   Hardware : 16x2 I2C LCD (0x27), SSD1306 128x64 I2C OLED (0x3C),
              joystick + SW, buttons A/B, touch pad, pot, LDR, DHT11,
              HC-SR04, RGB LED (common anode), passive buzzer
