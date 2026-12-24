@@ -136,22 +136,33 @@ flowchart LR
 
 | File | What it is |
 |---|---|
-| `UNO_OS_2.0.ino` | **Start here.** Self-contained, runs on a fresh board |
-| `UNO_OS_System.ino` | Adds Hi-Scores and the System monitor. Needs graphics data already in EEPROM |
+| `UNO_OS_2.0.ino` | Self-contained, the quickest way to get running |
+| `UNO_OS_System.ino` | Adds Hi-Scores and the System monitor. Run the EEPROM writer first |
+| `UNO_OS_EEPROM_writer.ino` | One-time tool that stores the font, icons and sprites in EEPROM |
 | `project_Os_without_any_games_and_used_100_Per.ino` | Older build without games, uses Adafruit and LCD libraries |
 
+### Get the code
+
+```bash
+git clone https://github.com/AdiPal110/Arduino-Uno-OS.git
+```
+
+In the Arduino IDE, select **Tools → Board → Arduino Uno** and your port. No libraries to install.
+
+### Option A: Quick start
+
+Upload `UNO_OS_2.0.ino`. That's it.
+
+### Option B: Full version, with Hi-Scores and System monitor
+
+1. Upload `UNO_OS_EEPROM_writer.ino`.
+2. Open **Serial Monitor** at **9600 baud** and wait for `DONE`.
+3. Upload `UNO_OS_System.ino`.
+
+You only need to do steps 1 and 2 once per board. The data stays in EEPROM through power-off and normal uploads. Running the writer again only rewrites bytes that differ, and keeps your hi-scores.
+
 > [!IMPORTANT]
-> `UNO_OS_System.ino` keeps its font, icons and sprites in **EEPROM**. If that data is missing, the LCD shows `SETUP` and the board stops there. The EEPROM loader is not currently in this repository.
-
-### Upload
-
-1. Clone the repository
-   ```bash
-   git clone https://github.com/AdiPal110/Arduino-Uno-OS.git
-   ```
-2. Open `UNO_OS_2.0.ino` in the Arduino IDE (let it create the sketch folder if it asks).
-3. Select **Tools → Board → Arduino Uno** and your port.
-4. Click **Upload**. No libraries to install.
+> If the LCD shows `SETUP`, the graphics data is missing. Run the writer, then upload `UNO_OS_System.ino` again.
 
 > [!NOTE]
 > The firmware almost fills the Uno. It was tuned for **Arduino AVR core 1.8.x**. If you see *Sketch too big*, clear a game's bit in `GAMES_ENABLED` and it disappears from the menu.
@@ -170,6 +181,8 @@ flowchart LR
 > **Simulator testing is not complete.**
 > - **Wokwi** does not have all the components and modules used in this build.
 > - **CircuitsNerd** reports a problem with the code.
+>
+> `UNO_OS_System.ino` on its own will not start in a simulator with blank EEPROM.
 >
 > Treat the simulator as a partial preview, not as proof that every feature works.
 
