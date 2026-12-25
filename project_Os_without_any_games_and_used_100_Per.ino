@@ -95,9 +95,6 @@ bool is24HourMode = false;
 bool lcdBacklightOn = true;
 bool oledScreenOn = true;
 
-//int screenSaverX = 0;
-//int screenSaverY = 0;
-
 int rVal = 0, gVal = 0, bVal = 0;
 int selChan = 0;          
 bool rgbEdit = false;
@@ -151,6 +148,12 @@ void createCharFromProgmem(uint8_t slot, const byte* pmemChar) {
     buffer[i] = pgm_read_byte(pmemChar + i);
   }
   lcd.createChar(slot, buffer);
+}
+
+// Prints a number with a leading zero (replaces sprintf)
+void oledPrint2(int value) {
+  if (value < 10) display.print('0');
+  display.print(value);
 }
 
 void turnOffRGB() { 
@@ -239,8 +242,8 @@ void getMenuDescription(char* descBuffer) {
       break;
 
     case LIGHT_METER:
-    strncpy_P(descBuffer, PSTR("Light Meter"), 11);
-    break;
+      strncpy_P(descBuffer, PSTR("Light Meter"), 11);
+      break;
 
     default:
       strncpy_P(descBuffer, PSTR("Clock System"), 11);
@@ -253,8 +256,6 @@ void getMenuDescription(char* descBuffer) {
 // SETUP
 // ==========================================
 void setup() {
-  Serial.begin(9600);
-
   Wire.begin();
   #if defined(WIRE_HAS_TIMEOUT)
     Wire.setWireTimeout(3000, true);
@@ -290,9 +291,7 @@ void setup() {
   lcd.setCursor(0, 0);
   lcd.print(F("System Booting.."));
 
-  if(!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) { 
-    Serial.println(F("OLED init failed"));
-  } else {
+  if (display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) {
     display.clearDisplay();
     display.display();
   }
@@ -317,21 +316,19 @@ void loop() {
   } else if (currentState == SCREEN_SAVER_TIME) {
     drawScreenSaverTimeOLED(); 
   } else if (currentState == SCREEN_SAVER_SHAPES) {
-    drawScreenSaverShapesOLED();}
-    else if (currentState == SOUND_MENU) {
+    drawScreenSaverShapesOLED();
+  } else if (currentState == SOUND_MENU) {
     drawSoundMenuOLED();
-} else if (currentState == SOUND_MIXER) {
+  } else if (currentState == SOUND_MIXER) {
     drawSoundMixerOLED();
   } else if (currentState == RGB_MENU) {
     drawRGBMenuOLED();
-}
-else if (currentState == LIGHT_METER) {
+  } else if (currentState == LIGHT_METER) {
     if (millis() - lastLightUpdate >= 500) {   // update every 0.5 seconds
-        lastLightUpdate = millis();
-        drawLightMeterOLED();
+      lastLightUpdate = millis();
+      drawLightMeterOLED();
     }
-}
-else if (!oledScreenOn) {
+  } else if (!oledScreenOn) {
     display.clearDisplay();
     display.display();
   } else if (oledNeedsRedraw) {
@@ -349,18 +346,13 @@ else if (!oledScreenOn) {
       drawTimeFormatOLED();
     } else if (currentState == SETTING_TEMP_FORMAT) {
       drawTempFormatOLED();
-    }else if (currentState == LIGHT_METER) {
-    if (millis() - lastLightUpdate >= 150) {   //Light meter update every 150 ms
-        lastLightUpdate = millis();
-        drawLightMeterOLED();
     }
-  }
     oledNeedsRedraw = false;
   }
 
   if (digitalRead(PIN_BTNA) == LOW && millis() - lastBtnPress > 200) {
     lastBtnPress = millis();
-     playClick();
+    playClick();
 
     if (!oledScreenOn) {
       oledScreenOn = true;
@@ -389,8 +381,8 @@ else if (!oledScreenOn) {
         displayPowerMenuOption = 0;
       } else if (mainMenuOption == 7) {
         currentState = LIGHT_METER;
-        }
-      } 
+      }
+    } 
     else if (currentState == TIME_MENU) {
       if (timeMenuOption == 0) {
         currentState = SETTING_TIME;
@@ -402,8 +394,6 @@ else if (!oledScreenOn) {
     else if (currentState == SCREEN_SAVER_MENU) {
       if (screenSaverMenuOption == 0) {
         currentState = SCREEN_SAVER_TIME;
-        //screenSaverX = analogRead(PIN_VRX);
-        //screenSaverY = analogRead(PIN_VRY);
       } else if (screenSaverMenuOption == 1) {
         currentState = SCREEN_SAVER_SHAPES;
         saverShapeX = 0;
@@ -443,8 +433,7 @@ else if (!oledScreenOn) {
         ledOff = false;
       }
     }
-
-        else if (currentState == SOUND_MENU) {
+    else if (currentState == SOUND_MENU) {
       if (soundMenuOption == 0) {
         currentState = SOUND_MIXER;
       } else {
@@ -452,10 +441,10 @@ else if (!oledScreenOn) {
       }
     }
     else if (currentState == SOUND_MIXER) {
-  noTone(BUZZER_PIN);
-  currentState = SOUND_MENU;
-}
-else if (currentState == BOT_FACE) {
+      noTone(BUZZER_PIN);
+      currentState = SOUND_MENU;
+    }
+    else if (currentState == BOT_FACE) {
       currentState = MAIN_MENU;
     }
     else if (currentState == SCREEN_SAVER_TIME || currentState == SCREEN_SAVER_SHAPES) {
@@ -466,15 +455,14 @@ else if (currentState == BOT_FACE) {
 
   if (digitalRead(PIN_BTNB) == LOW && millis() - lastBtnPress > 200) {
     lastBtnPress = millis();
-     playClick();
+    playClick();
 
     if (!oledScreenOn) {
       oledScreenOn = true;
       oledNeedsRedraw = true;
       return;
     }
-
-     else if (currentState == SETTING_TIME) {
+    else if (currentState == SETTING_TIME) {
       handleBackDelete();
     } else if (currentState == SETTING_TIME_FORMAT) {
       currentState = TIME_MENU;
@@ -487,8 +475,8 @@ else if (currentState == BOT_FACE) {
     } else if (currentState == SCREEN_SAVER_TIME || currentState == SCREEN_SAVER_SHAPES) {
       currentState = SCREEN_SAVER_MENU;
     } else if (currentState == SOUND_MIXER) {
-    noTone(BUZZER_PIN);
-    currentState = SOUND_MENU;
+      noTone(BUZZER_PIN);
+      currentState = SOUND_MENU;
     }
     else if (currentState != MAIN_MENU) {
       currentState = MAIN_MENU;
@@ -498,7 +486,7 @@ else if (currentState == BOT_FACE) {
 
   if (digitalRead(PIN_SW) == LOW && millis() - lastBtnPress > 200) {
     lastBtnPress = millis();
-     playClick();
+    playClick();
 
     if (!oledScreenOn) {
       oledScreenOn = true;
@@ -577,14 +565,12 @@ void handleJoystickNavigation() {
         moved = true;
       }
     }
-
     else if (currentState == SOUND_MENU) {
-      
-    if (valY < (512 - THRESHOLD) || valY > (512 + THRESHOLD)) {
+      if (valY < (512 - THRESHOLD) || valY > (512 + THRESHOLD)) {
         soundMenuOption = (soundMenuOption == 0) ? 1 : 0;
         moved = true;
+      }
     }
-}
     else if (currentState == SETTING_TIME_FORMAT) {
       if (valY < (512 - THRESHOLD) || valY > (512 + THRESHOLD)) {
         is24HourMode = !is24HourMode;
@@ -658,30 +644,29 @@ void drawMainMenuOLED() {
 }
 
 void drawLightMeterOLED() {
-    int light = analogRead(PIN_LIGHT);
+  int light = analogRead(PIN_LIGHT);
 
-    display.clearDisplay();
-    display.setTextSize(1);
-    display.setCursor(18, 0);
-    display.println(F("LIGHT METER"));
+  display.clearDisplay();
+  display.setTextSize(1);
+  display.setCursor(18, 0);
+  display.println(F("LIGHT METER"));
 
-    display.setCursor(0, 18);
-    display.print(F("Raw: "));
-    display.println(light);
+  display.setCursor(0, 18);
+  display.print(F("Raw: "));
+  display.println(light);
 
-    int percent = map(light, 0, 1023, 0, 100);
+  int percent = map(light, 0, 1023, 0, 100);
 
-    display.setCursor(0, 32);
-    display.print(F("Level: "));
-    display.print(percent);
-    display.println(F("%"));
+  display.setCursor(0, 32);
+  display.print(F("Level: "));
+  display.print(percent);
+  display.println(F("%"));
 
-    display.drawRect(0, 50, 128, 10, SSD1306_WHITE);
-    display.fillRect(1, 51, map(light, 0, 1023, 0, 126), 8, SSD1306_WHITE);
+  display.drawRect(0, 50, 128, 10, SSD1306_WHITE);
+  display.fillRect(1, 51, map(light, 0, 1023, 0, 126), 8, SSD1306_WHITE);
 
-    display.display();
+  display.display();
 }
-
 
 void drawRGBMenuOLED() {
   int pot = analogRead(PIN_POT);
@@ -775,23 +760,23 @@ void drawTimeMenuOLED() {
 }
 
 void drawSoundMenuOLED() {
-    display.clearDisplay();
-    display.setTextSize(1);
-    display.setTextColor(SSD1306_WHITE);
+  display.clearDisplay();
+  display.setTextSize(1);
+  display.setTextColor(SSD1306_WHITE);
 
-    display.setCursor(20,0);
-    display.println(F("=== SOUND ==="));
+  display.setCursor(20,0);
+  display.println(F("=== SOUND ==="));
 
-    display.setCursor(5,20);
-    display.print(soundMenuOption == 0 ? F("> ") : F("  "));
-    display.println(F("Sound Mixer"));
+  display.setCursor(5,20);
+  display.print(soundMenuOption == 0 ? F("> ") : F("  "));
+  display.println(F("Sound Mixer"));
 
-    display.setCursor(5,36);
-    display.print(soundMenuOption == 1 ? F("> ") : F("  "));
-    display.print(F("Button Click: "));
-    display.println(buttonClickSound ? F("ON") : F("OFF"));
+  display.setCursor(5,36);
+  display.print(soundMenuOption == 1 ? F("> ") : F("  "));
+  display.print(F("Button Click: "));
+  display.println(buttonClickSound ? F("ON") : F("OFF"));
 
-    display.display();
+  display.display();
 }
 
 void drawScreenSaverMenuOLED() {
@@ -876,8 +861,6 @@ void drawBotFaceOLED() {
     } else if (distance < 60) {
       pupilSize = 7;
       eyeAngleOffset = 3; 
-    } else {
-      eyeAngleOffset = 0; 
     }
   }
 
@@ -946,19 +929,17 @@ void drawScreenSaverTimeOLED() {
   display.setTextSize(2);
   display.setCursor(ssX, ssY);
 
+  int h = currentHours;
   if (is24HourMode) {
-    int h24 = currentHours;
-    if (clockIsPM && currentHours < 12) h24 += 12;
-    if (!clockIsPM && currentHours == 12) h24 = 0;
+    if (clockIsPM && currentHours < 12) h += 12;
+    if (!clockIsPM && currentHours == 12) h = 0;
+  }
 
-    char buf[6];
-    sprintf(buf, "%02d:%02d", h24, currentMinutes);
-    display.print(buf);
-  } else {
-    char buf[6];
-    sprintf(buf, "%02d:%02d", currentHours, currentMinutes);
-    display.print(buf);
+  oledPrint2(h);
+  display.print(':');
+  oledPrint2(currentMinutes);
 
+  if (!is24HourMode) {
     display.setTextSize(1);
     display.setCursor(ssX + 62, ssY + 5);
     display.print(clockIsPM ? F("PM") : F("AM"));
@@ -1109,7 +1090,7 @@ long getUltrasonicDistance() {
 
   long duration = pulseIn(ECHO_PIN, HIGH, 20000); 
   if (duration == 0) return 300; 
-  return duration * 0.0343 / 2;
+  return duration / 58;   // same as duration * 0.0343 / 2, without float math
 }
 
 void updateDHTSensor() {
